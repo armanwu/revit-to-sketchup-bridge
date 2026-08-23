@@ -848,6 +848,17 @@ module RevitImporter
           padding: 24px 12px;
           font-style: italic;
         }
+        .disclaimer-note {
+          font-size: 11px;
+          color: #64748b;
+          background-color: #f1f5f9;
+          border: 1px solid #e2e8f0;
+          border-radius: 5px;
+          padding: 6px 9px;
+          margin-bottom: 8px;
+          line-height: 1.35;
+          flex-shrink: 0;
+        }
       </style>
       <script>
         function updateInspectorData(title, paramsObj) {
@@ -893,6 +904,7 @@ module RevitImporter
       </head>
       <body>
         <div id="header-title" class="header">📋 Revit BIM Parameters</div>
+        <div class="disclaimer-note">ℹ️ <b>Static BIM Metadata:</b> Parameter values are imported from Revit and will remain static if geometry is modified in SketchUp.</div>
         <input type="text" id="search" class="search-box" placeholder="Filter parameters..." onkeyup="filterTable()">
         <div class="table-container">
           <table>
