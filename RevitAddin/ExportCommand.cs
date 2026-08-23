@@ -169,8 +169,8 @@ namespace RevitToSketchUpExporter
                     ? $"\n\n{skipped} element(s) skipped " +
                       "(no solid geometry)."
                     : "") +
-                "\n\nNext step: open SketchUp, click Extensions > " +
-                "Import Revit Export (JSON)..., then select this file.");
+                "\n\nNext step: Open SketchUp, click Extensions > " +
+                "Import from Revit (JSON), then select this file.");
 
             return Result.Succeeded;
         }
