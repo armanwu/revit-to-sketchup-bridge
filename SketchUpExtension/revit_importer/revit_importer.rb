@@ -332,63 +332,63 @@ module RevitImporter
       <style>
         body {
           font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-          background-color: #1e1e24;
-          color: #f0f0f5;
+          background-color: #f8fafc;
+          color: #0f172a;
           margin: 0;
           padding: 16px;
           user-select: none;
           box-sizing: border-box;
         }
         .title {
-          font-size: 15px;
+          font-size: 14px;
           font-weight: 600;
           margin-bottom: 12px;
-          color: #ffffff;
+          color: #0284c7;
           display: flex;
           align-items: center;
           gap: 8px;
         }
         .progress-container {
           width: 100%;
-          background-color: #2a2a35;
+          background-color: #e2e8f0;
           border-radius: 8px;
-          height: 20px;
+          height: 18px;
           overflow: hidden;
           margin-bottom: 12px;
-          box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+          box-shadow: inset 0 1px 2px rgba(0,0,0,0.08);
         }
         .progress-bar {
           height: 100%;
           width: 0%;
-          background: linear-gradient(90deg, #007acc, #00b4d8);
+          background: linear-gradient(90deg, #0284c7, #06b6d4);
           transition: width 0.15s ease-out;
           border-radius: 8px;
         }
         .status-row {
           display: flex;
           justify-content: space-between;
-          font-size: 13px;
+          font-size: 12px;
           margin-bottom: 10px;
-          color: #cbd5e1;
+          color: #334155;
         }
         .percent-text {
           font-weight: 700;
-          color: #38bdf8;
+          color: #0284c7;
         }
         .stats-grid {
           display: grid;
           grid-template-columns: 1fr 1fr;
           gap: 8px;
-          background: #141419;
+          background: #ffffff;
           padding: 10px 12px;
           border-radius: 6px;
           font-size: 12px;
-          color: #94a3b8;
+          color: #64748b;
           margin-bottom: 14px;
-          border: 1px solid #2e2e3a;
+          border: 1px solid #e2e8f0;
         }
         .stats-item span {
-          color: #f1f5f9;
+          color: #0f172a;
           font-weight: 600;
         }
         .btn-container {
@@ -396,19 +396,20 @@ module RevitImporter
           justify-content: flex-end;
         }
         button {
-          background-color: #334155;
-          color: #f8fafc;
-          border: none;
+          background-color: #e2e8f0;
+          color: #334155;
+          border: 1px solid #cbd5e1;
           padding: 6px 16px;
           border-radius: 5px;
           font-size: 12px;
           font-weight: 600;
           cursor: pointer;
-          transition: background-color 0.2s;
+          transition: all 0.2s;
         }
         button:hover {
           background-color: #ef4444;
           color: #ffffff;
+          border-color: #dc2626;
         }
       </style>
       <script>
@@ -765,8 +766,8 @@ module RevitImporter
         }
         body {
           font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-          background-color: #1e1e24;
-          color: #f0f0f5;
+          background-color: #f8fafc;
+          color: #0f172a;
           padding: 12px;
           box-sizing: border-box;
           font-size: 12px;
@@ -778,7 +779,7 @@ module RevitImporter
           font-size: 13px;
           font-weight: 600;
           margin-bottom: 8px;
-          color: #38bdf8;
+          color: #0284c7;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -789,24 +790,25 @@ module RevitImporter
           box-sizing: border-box;
           padding: 6px 10px;
           border-radius: 5px;
-          border: 1px solid #334155;
-          background: #141419;
-          color: #f8fafc;
+          border: 1px solid #cbd5e1;
+          background: #ffffff;
+          color: #0f172a;
           font-size: 12px;
           margin-bottom: 8px;
           outline: none;
           flex-shrink: 0;
         }
         .search-box:focus {
-          border-color: #007acc;
+          border-color: #0284c7;
+          box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
         }
         .table-container {
           flex: 1;
           min-height: 0;
           overflow-y: auto;
-          border: 1px solid #2e2e3a;
+          border: 1px solid #e2e8f0;
           border-radius: 6px;
-          background: #141419;
+          background: #ffffff;
         }
         table {
           width: 100%;
@@ -814,13 +816,13 @@ module RevitImporter
         }
         th, td {
           text-align: left;
-          padding: 6px 8px;
-          border-bottom: 1px solid #2e2e3a;
+          padding: 6px 10px;
+          border-bottom: 1px solid #f1f5f9;
           word-break: break-word;
         }
         th {
-          background-color: #2a2a35;
-          color: #cbd5e1;
+          background-color: #f1f5f9;
+          color: #475569;
           position: sticky;
           top: 0;
           font-size: 11px;
@@ -828,20 +830,20 @@ module RevitImporter
           z-index: 1;
         }
         tr:hover {
-          background-color: #22222a;
+          background-color: #f8fafc;
         }
         .param-name {
           font-weight: 600;
-          color: #38bdf8;
+          color: #0284c7;
           width: 38%;
           vertical-align: top;
         }
         .param-val {
-          color: #f1f5f9;
+          color: #1e293b;
           vertical-align: top;
         }
         .empty-msg {
-          color: #94a3b8;
+          color: #64748b;
           text-align: center;
           padding: 24px 12px;
           font-style: italic;
