@@ -131,7 +131,8 @@ namespace RevitToSketchUpExporter
                             Name = el.Name ?? "",
                             LevelName =
                                 GetLevelName(doc, el),
-                            Faces = faces
+                            Faces = faces,
+                            Parameters = ExtractElementParameters(doc, el)
                         });
                 }
                 catch
@@ -833,6 +834,102 @@ namespace RevitToSketchUpExporter
 
             return name;
         }
+
+        private Dictionary<string, string> ExtractElementParameters(Document doc, Element el)
+        {
+            var dict = new Dictionary<string, string>();
+            if (el == null) return dict;
+
+            try
+            {
+                // 1. Core Identity Properties
+                dict["Element ID"] = GetElementIdValue(el.Id).ToString();
+                if (el.Category != null && !string.IsNullOrEmpty(el.Category.Name))
+                    dict["Category"] = el.Category.Name;
+                if (!string.IsNullOrEmpty(el.Name))
+                    dict["Name"] = el.Name;
+
+                string levelName = GetLevelName(doc, el);
+                if (!string.IsNullOrEmpty(levelName))
+                    dict["Level"] = levelName;
+
+                if (el is FamilyInstance fi && fi.Symbol != null)
+                {
+                    if (fi.Symbol.Family != null && !string.IsNullOrEmpty(fi.Symbol.Family.Name))
+                        dict["Family"] = fi.Symbol.Family.Name;
+                    if (!string.IsNullOrEmpty(fi.Symbol.Name))
+                        dict["Type"] = fi.Symbol.Name;
+                }
+
+                // 2. Instance Parameters
+                foreach (Parameter p in el.Parameters)
+                {
+                    if (p == null || p.Definition == null) continue;
+                    string name = p.Definition.Name;
+                    if (string.IsNullOrEmpty(name) || dict.ContainsKey(name)) continue;
+
+                    string val = GetParameterValueString(p);
+                    if (!string.IsNullOrEmpty(val))
+                        dict[name] = val;
+                }
+
+                // 3. Type Parameters
+                ElementId typeId = el.GetTypeId();
+                if (typeId != null && typeId != ElementId.InvalidElementId)
+                {
+                    Element typeElement = doc.GetElement(typeId);
+                    if (typeElement != null)
+                    {
+                        foreach (Parameter p in typeElement.Parameters)
+                        {
+                            if (p == null || p.Definition == null) continue;
+                            string name = p.Definition.Name;
+                            if (string.IsNullOrEmpty(name) || dict.ContainsKey(name)) continue;
+
+                            string val = GetParameterValueString(p);
+                            if (!string.IsNullOrEmpty(val))
+                                dict[name] = val;
+                        }
+                    }
+                }
+            }
+            catch
+            {
+            }
+
+            return dict;
+        }
+
+        private string GetParameterValueString(Parameter p)
+        {
+            if (p == null || !p.HasValue) return null;
+            try
+            {
+                string val = p.AsValueString();
+                if (!string.IsNullOrEmpty(val)) return val;
+
+                val = p.AsString();
+                if (!string.IsNullOrEmpty(val)) return val;
+
+                switch (p.StorageType)
+                {
+                    case StorageType.Integer:
+                        return p.AsInteger().ToString();
+                    case StorageType.Double:
+                        return p.AsDouble().ToString("F2");
+                    case StorageType.String:
+                        return p.AsString();
+                    case StorageType.ElementId:
+                        ElementId id = p.AsElementId();
+                        return (id != null && id != ElementId.InvalidElementId) ? GetElementIdValue(id).ToString() : null;
+                }
+            }
+            catch
+            {
+            }
+
+            return null;
+        }
     }
 
     internal class ExportedElement
@@ -841,6 +938,7 @@ namespace RevitToSketchUpExporter
         public string Category;
         public string Name;
         public string LevelName;
+        public Dictionary<string, string> Parameters;
         public List<ExportedFace> Faces;
     }
 

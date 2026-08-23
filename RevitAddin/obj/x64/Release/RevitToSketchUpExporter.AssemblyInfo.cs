@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Arman Arisman")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a13d33fee293ca80ac8a3055f335b4e8e3c02499")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1e2302f8b3d21c5979ce49724c1739615cdf0d68")]
 [assembly: System.Reflection.AssemblyProductAttribute("SketchUp Bridge")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RevitToSketchUpExporter")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -21,7 +21,24 @@ namespace RevitToSketchUpExporter
                 sb.Append("      \"id\": ").Append(e.Id).Append(",\n");
                 sb.Append("      \"category\": ").Append(Quote(e.Category)).Append(",\n");
                 sb.Append("      \"name\": ").Append(Quote(e.Name)).Append(",\n");
-                sb.Append("      \"level\": ").Append(Quote(e.LevelName)).Append(",\n");
+                sb.Append("      \"level\": ").Append(Quote(e.LevelName));
+
+                if (e.Parameters != null && e.Parameters.Count > 0)
+                {
+                    sb.Append(",\n");
+                    sb.Append("      \"params\": {\n");
+                    int pIdx = 0;
+                    foreach (var kvp in e.Parameters)
+                    {
+                        sb.Append("        ").Append(Quote(kvp.Key)).Append(": ").Append(Quote(kvp.Value));
+                        if (pIdx < e.Parameters.Count - 1) sb.Append(",");
+                        sb.Append("\n");
+                        pIdx++;
+                    }
+                    sb.Append("      }");
+                }
+
+                sb.Append(",\n");
                 sb.Append("      \"faces\": [\n");
 
                 for (int f = 0; f < e.Faces.Count; f++)

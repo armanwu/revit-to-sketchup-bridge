@@ -24,6 +24,16 @@ module RevitImporter
   BATCH_SIZE = 10
 
   def self.run
+    prompts = ['Group elements by Level:', 'Import BIM Attributes:', 'Soften Coplanar Edges:']
+    defaults = ['No', 'Yes', 'Yes']
+    choices = ['Yes|No', 'Yes|No', 'Yes|No']
+    input = UI.inputbox(prompts, defaults, choices, 'Revit Import Options')
+    return unless input
+
+    group_by_level = (input[0] == 'Yes')
+    import_bim_attrs = (input[1] == 'Yes')
+    soften_edges = (input[2] == 'Yes')
+
     path = UI.openpanel(
       'Select the Revit export JSON file',
       '',
@@ -62,6 +72,7 @@ module RevitImporter
     current_index = 0
 
     material_cache = {}
+    level_groups_map = {}
 
     material_for_color = lambda do |color|
       color = [200, 200, 200] unless color.is_a?(Array) && color.length >= 3
@@ -112,9 +123,44 @@ module RevitImporter
             layer_name = "Revit - #{category}"
             layer = model.layers[layer_name] || model.layers.add(layer_name)
 
-            group = root.add_group
+            level_name = el['level'].to_s.strip
+            level_name = 'Unassigned' if level_name.empty?
+
+            if group_by_level
+              level_group_name = "Level: #{level_name}"
+              level_group = level_groups_map[level_name] ||= begin
+                lg = root.add_group
+                lg.name = level_group_name
+                lg
+              end
+              target_entities = level_group.entities
+            else
+              target_entities = root
+            end
+
+            group = target_entities.add_group
             group.name = "#{category} #{el['id']}".strip
             group.layer = layer
+
+            if import_bim_attrs
+              params = el['params']
+              if params.is_a?(Hash) && !params.empty?
+                group.set_attribute('dynamic_attributes', '_formatversion', 1)
+
+                params.each do |param_key, param_val|
+                  next if param_key.to_s.empty?
+                  str_val = param_val.to_s
+
+                  group.set_attribute('RevitBIM', param_key.to_s, str_val)
+
+                  safe_key = param_key.to_s.downcase.gsub(/[^a-z0-9_]/, '_')
+                  group.set_attribute('dynamic_attributes', safe_key, str_val)
+                  group.set_attribute('dynamic_attributes', "_#{safe_key}_label", param_key.to_s)
+                  group.set_attribute('dynamic_attributes', "_#{safe_key}_access", 'NONE')
+                  group.set_attribute('dynamic_attributes', "_#{safe_key}_formlabel", param_key.to_s)
+                end
+              end
+            end
 
             element_faces_created = 0
 
@@ -164,7 +210,7 @@ module RevitImporter
             end
 
             if group.valid?
-              soften_coplanar_edges(group.entities)
+              soften_coplanar_edges(group.entities) if soften_edges
               elements_created += 1
             else
               elements_skipped += 1
@@ -204,7 +250,8 @@ module RevitImporter
               "Elements skipped: #{elements_skipped}\n" \
               "Faces created: #{faces_created}\n" \
               "Faces skipped: #{faces_skipped}\n" \
-              "Unique materials used: #{material_cache.length}"
+              "Unique materials used: #{material_cache.length}",
+              MB_MULTILINE
             )
           end
         rescue => batch_err
@@ -237,8 +284,8 @@ module RevitImporter
       :preferences_key => 'RevitImporter_Progress',
       :scrollable => false,
       :resizable => false,
-      :width => 440,
-      :height => 250,
+      :width => 380,
+      :height => 240,
       :style => UI::HtmlDialog::STYLE_DIALOG
     })
 
@@ -607,11 +654,293 @@ module RevitImporter
     nil
   end
 
+  def self.inspect_selected_bim_parameters
+    ensure_selection_observer
+
+    if @bim_inspector_dialog && @bim_inspector_dialog.visible?
+      @bim_inspector_dialog.bring_to_front
+      update_active_bim_inspector
+      return
+    end
+
+    if defined?(UI::HtmlDialog)
+      @bim_inspector_dialog = UI::HtmlDialog.new({
+        :dialog_title => "Revit BIM Parameters Inspector",
+        :preferences_key => 'RevitImporter_BIM_Inspector',
+        :scrollable => true,
+        :resizable => true,
+        :width => 380,
+        :height => 450,
+        :style => UI::HtmlDialog::STYLE_DIALOG
+      })
+
+      @bim_inspector_dialog.set_on_closed do
+        remove_selection_observer
+      end
+
+      @bim_inspector_dialog.set_html(bim_inspector_html_content)
+      @bim_inspector_dialog.center
+      @bim_inspector_dialog.show
+
+      UI.start_timer(0.1, false) do
+        update_active_bim_inspector
+      end
+    else
+      selection = Sketchup.active_model&.selection
+      if selection && !selection.empty? && selection.first.respond_to?(:attribute_dictionary)
+        dict = selection.first.attribute_dictionary('RevitBIM')
+        if dict && !dict.empty?
+          info_lines = dict.map { |k, v| "#{k}: #{v}" }
+          name_label = selection.first.name.to_s.strip
+          name_label = 'Revit Element' if name_label.empty?
+          UI.messagebox("Revit BIM Parameters - #{name_label}\n\n" + info_lines.join("\n"), MB_MULTILINE)
+          return
+        end
+      end
+      UI.messagebox("Inspect Revit BIM Parameters\n\nPlease select an imported Revit element in SketchUp first.", MB_MULTILINE)
+    end
+  end
+
+  def self.ensure_selection_observer
+    @selection_observer ||= BIMSelectionObserver.new
+    model = Sketchup.active_model
+    return unless model
+    model.selection.remove_observer(@selection_observer) rescue nil
+    model.selection.add_observer(@selection_observer)
+  rescue => e
+    debug_exception(e, 'ensure_selection_observer')
+  end
+
+  def self.remove_selection_observer
+    if @selection_observer
+      model = Sketchup.active_model
+      model&.selection&.remove_observer(@selection_observer) rescue nil
+    end
+  rescue => e
+    debug_exception(e, 'remove_selection_observer')
+  end
+
+  def self.update_active_bim_inspector(selection = nil)
+    return unless @bim_inspector_dialog && @bim_inspector_dialog.visible?
+
+    selection ||= Sketchup.active_model&.selection
+    entity = selection&.first
+
+    title = 'No Element Selected'
+    params_hash = {}
+
+    if entity && entity.respond_to?(:attribute_dictionary)
+      dict = entity.attribute_dictionary('RevitBIM')
+      if dict && !dict.empty?
+        dict.each { |k, v| params_hash[k] = v }
+        name_label = entity.name.to_s.strip
+        title = name_label.empty? ? 'Revit Element' : name_label
+      else
+        name_label = entity.name.to_s.strip
+        title = name_label.empty? ? 'Selected Element (No BIM Params)' : "#{name_label} (No BIM Params)"
+      end
+    end
+
+    safe_title = escape_js(title)
+    params_json = params_hash.to_json
+
+    js = "updateInspectorData('#{safe_title}', #{params_json});"
+    @bim_inspector_dialog.execute_script(js)
+  rescue => e
+    debug_exception(e, 'update_active_bim_inspector')
+  end
+
+  def self.bim_inspector_html_content
+    <<~HTML
+      <!DOCTYPE html>
+      <html>
+      <head>
+      <meta charset="utf-8">
+      <style>
+        html, body {
+          height: 100%;
+          margin: 0;
+          padding: 0;
+          overflow: hidden;
+        }
+        body {
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+          background-color: #1e1e24;
+          color: #f0f0f5;
+          padding: 12px;
+          box-sizing: border-box;
+          font-size: 12px;
+          user-select: text;
+          display: flex;
+          flex-direction: column;
+        }
+        .header {
+          font-size: 13px;
+          font-weight: 600;
+          margin-bottom: 8px;
+          color: #38bdf8;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          flex-shrink: 0;
+        }
+        .search-box {
+          width: 100%;
+          box-sizing: border-box;
+          padding: 6px 10px;
+          border-radius: 5px;
+          border: 1px solid #334155;
+          background: #141419;
+          color: #f8fafc;
+          font-size: 12px;
+          margin-bottom: 8px;
+          outline: none;
+          flex-shrink: 0;
+        }
+        .search-box:focus {
+          border-color: #007acc;
+        }
+        .table-container {
+          flex: 1;
+          min-height: 0;
+          overflow-y: auto;
+          border: 1px solid #2e2e3a;
+          border-radius: 6px;
+          background: #141419;
+        }
+        table {
+          width: 100%;
+          border-collapse: collapse;
+        }
+        th, td {
+          text-align: left;
+          padding: 6px 8px;
+          border-bottom: 1px solid #2e2e3a;
+          word-break: break-word;
+        }
+        th {
+          background-color: #2a2a35;
+          color: #cbd5e1;
+          position: sticky;
+          top: 0;
+          font-size: 11px;
+          text-transform: uppercase;
+          z-index: 1;
+        }
+        tr:hover {
+          background-color: #22222a;
+        }
+        .param-name {
+          font-weight: 600;
+          color: #38bdf8;
+          width: 38%;
+          vertical-align: top;
+        }
+        .param-val {
+          color: #f1f5f9;
+          vertical-align: top;
+        }
+        .empty-msg {
+          color: #94a3b8;
+          text-align: center;
+          padding: 24px 12px;
+          font-style: italic;
+        }
+      </style>
+      <script>
+        function updateInspectorData(title, paramsObj) {
+          var h = document.getElementById('header-title');
+          if (h) h.innerText = '📋 ' + title;
+
+          var tbody = document.getElementById('params-tbody');
+          if (!tbody) return;
+
+          tbody.innerHTML = '';
+          var keys = Object.keys(paramsObj || {});
+
+          if (keys.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="2" class="empty-msg">Select an imported Revit element in SketchUp to inspect its BIM parameters.</td></tr>';
+            return;
+          }
+
+          keys.forEach(function(k) {
+            var tr = document.createElement('tr');
+            var td1 = document.createElement('td');
+            td1.className = 'param-name';
+            td1.innerText = k;
+            var td2 = document.createElement('td');
+            td2.className = 'param-val';
+            td2.innerText = paramsObj[k];
+            tr.appendChild(td1);
+            tr.appendChild(td2);
+            tbody.appendChild(tr);
+          });
+
+          filterTable();
+        }
+
+        function filterTable() {
+          var q = document.getElementById('search').value.toLowerCase();
+          var rows = document.querySelectorAll('tbody tr');
+          rows.forEach(function(row) {
+            var text = row.innerText.toLowerCase();
+            row.style.display = text.indexOf(q) !== -1 ? '' : 'none';
+          });
+        }
+      </script>
+      </head>
+      <body>
+        <div id="header-title" class="header">📋 Revit BIM Parameters</div>
+        <input type="text" id="search" class="search-box" placeholder="Filter parameters..." onkeyup="filterTable()">
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr><th>Parameter</th><th>Value</th></tr>
+            </thead>
+            <tbody id="params-tbody">
+              <tr><td colspan="2" class="empty-msg">Select an imported Revit element in SketchUp to inspect its BIM parameters.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </body>
+      </html>
+    HTML
+  end
+
+  def self.escape_html(str)
+    str.to_s.gsub('&', '&amp;').gsub('<', '&lt;').gsub('>', '&gt;').gsub('"', '&quot;')
+  end
+
   unless file_loaded?(__FILE__)
     UI.menu('Extensions').add_item('Import from Revit (JSON)') do
       RevitImporter.run
     end
+
+    UI.menu('Extensions').add_item('Inspect Revit BIM Parameters') do
+      RevitImporter.inspect_selected_bim_parameters
+    end
+
+    UI.add_context_menu_handler do |context_menu|
+      selection = Sketchup.active_model.selection
+      if !selection.empty? && selection.first.respond_to?(:attribute_dictionary) && selection.first.attribute_dictionary('RevitBIM')
+        context_menu.add_item('Inspect Revit BIM Parameters') do
+          RevitImporter.inspect_selected_bim_parameters
+        end
+      end
+    end
+
     file_loaded(__FILE__)
   end
 
+end
+
+# SelectionObserver to update BIM Inspector live on selection changes
+class BIMSelectionObserver < Sketchup::SelectionObserver
+  def onSelectionBulkChange(selection)
+    RevitImporter.update_active_bim_inspector(selection)
+  end
+
+  def onSelectionCleared(selection)
+    RevitImporter.update_active_bim_inspector(selection)
+  end
 end

@@ -5,17 +5,19 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows-lightgray.svg)]()
 
-> Seamlessly export 3D geometry from Autodesk Revit to Trimble SketchUp using an efficient, lightweight JSON-based workflow.
+> Seamlessly export 3D geometry and BIM metadata from Autodesk Revit to Trimble SketchUp using an efficient, lightweight JSON-based workflow.
 
 ---
 
 ## 🌟 Key Features
 
-* 🚀 **One-Click Installation**: Automated installer script detects your installed Revit version, builds the C# add-in, and deploys it automatically—no Visual Studio required.
-* 🎯 **Smart Geometry Export**: Exports selected elements or all visible geometry in the active 3D view.
-* 🏷️ **Clean Tag Organization**: Imported elements in SketchUp are automatically organized into Tags based on their Revit categories (e.g., `Revit - Walls`, `Revit - Doors`, `Revit - Windows`).
+* 🚀 **One-Click Installation**: Automated installer script detects your installed Revit version(s), builds the C# add-in, and deploys it automatically—no Visual Studio required.
+* 🎯 **Smart Geometry Export**: Exports selected elements or all visible 3D geometry in the active view. Smooth cylindrical faces (walls, columns, pipes) are rebuilt as quad strips with softened/smoothed edges in SketchUp.
+* 📋 **BIM Parameters & Metadata**: Exports full element parameters (Element ID, Category, Family, Type, Level, Mark, Comments, Dimensions, Volume, Area, and custom parameters). Parameters populate SketchUp's native **Component Options** UI and custom `RevitBIM` attribute dictionary.
+* 🏷️ **Clean Tag & Level Organization**: Elements in SketchUp are automatically organized into Tags based on Revit categories (e.g., `Revit - Walls`, `Revit - Doors`). Supports optional top-level floor level grouping (`Level: Level 1`) in Outliner.
+* ⚙️ **Configurable Import Options**: User-friendly prompt before importing to toggle Level Grouping, BIM Attribute import, and Coplanar Edge Softening.
 * 🎨 **Material & Color Preservation**: Reads per-face colors and materials directly from Revit families, types, and subcategories.
-* 📊 **Responsive Progress Bar & Non-Blocking Parsing**: Features a modern HTML progress modal (`UI::HtmlDialog`) and background batch processing in SketchUp to import large models smoothly without UI freezing ("Not Responding"). Includes one-click import cancellation.
+* 📊 **Responsive Progress Bar & Non-Blocking Parsing**: Features a modern HTML progress modal (`UI::HtmlDialog`) and background batch processing in SketchUp to import large models smoothly without UI freezing ("Not Responding"). Includes one-click import cancellation and clean information dialogs.
 * 🔄 **Broad Revit Compatibility**: Works across Revit 2021, 2022, 2023, 2024, 2025, 2026, and 2027+.
 
 ---
@@ -57,7 +59,7 @@
 1. Open SketchUp.
 2. Go to **Window > Extension Manager**.
 3. Click **Install Extension** and select **`RevitJsonImporter.rbz`** inside the `SketchUpExtension/` folder.
-4. A new menu item will appear under **Extensions > Import from Revit (JSON)**.
+4. New menu items will appear under **Extensions > Import from Revit (JSON)** and **Extensions > Inspect Revit BIM Parameters**.
 
 ---
 
@@ -66,8 +68,9 @@
 | In Revit | In SketchUp |
 |---|---|
 | 1. Open your 3D view and select specific elements (or leave unselected to export all visible 3D geometry). | 1. Open SketchUp and navigate to **Extensions > Import from Revit (JSON)**. |
-| 2. Click **Export RVT to JSON** on the **SketchUp Bridge** panel (*Add-Ins* tab). | 2. Choose the `.json` file exported from Revit. |
-| 3. Choose a destination folder and save the `.json` file. | 3. The geometry appears neatly grouped by Revit category with preserved material colors. |
+| 2. Click **Export RVT to JSON** on the **SketchUp Bridge** panel (*Add-Ins* tab). | 2. Configure import options (Group by Level, Import BIM Attributes, Soften Edges) in the options dialog. |
+| 3. Choose a destination folder and save the `.json` file. | 3. Select the `.json` file exported from Revit. |
+| | 4. Inspect BIM attributes via **Window > Component Options** or right-click an element and select **Inspect Revit BIM Parameters**. |
 
 ---
 
@@ -82,12 +85,13 @@ revit-to-sketchup-bridge/
 ├── RevitAddin/                      # C# Revit Add-in source code
 │   ├── icon/                        # Add-in ribbon icons (16x16, 32x32)
 │   ├── App.cs                       # UI ribbon initialization
-│   ├── ExportCommand.cs             # Geometry extraction & JSON exporter
+│   ├── ExportCommand.cs             # Geometry & BIM parameter extraction
+│   ├── JsonWriter.cs                # JSON serializer
 │   └── RevitToSketchUpExporter.csproj
 └── SketchUpExtension/               # Ruby SketchUp extension package
     ├── RevitJsonImporter.rbz        # Pre-packaged SketchUp extension
     ├── revit_importer_extension.rb  # Extension loader
-    └── revit_importer/              # Importer logic & surface builder
+    └── revit_importer/              # Importer logic & BIM inspector
 ```
 
 ---
