@@ -18,6 +18,7 @@
 * ⚙️ **Configurable Import Options**: User-friendly prompt before importing to toggle Level Grouping, BIM Attribute import, and Coplanar Edge Softening.
 * 🎨 **Material & Color Preservation**: Reads per-face colors and materials directly from Revit families, types, and subcategories.
 * 📊 **Responsive Progress Bar & Non-Blocking Parsing**: Features a modern HTML progress modal (`UI::HtmlDialog`) and background batch processing in SketchUp to import large models smoothly without UI freezing ("Not Responding"). Includes one-click import cancellation and clean information dialogs.
+* 📋 **Revit BIM Elements Master Table**: Includes a full interactive schedule window (**Extensions > Revit BIM Elements Master Table**) listing all imported BIM elements. Features Category & Level filtering, instant parameter search, expandable attribute detail drawers, 3D viewport object selection & zoom (`[🔍 Select]`), and CSV schedule export (`[📥 Export to CSV]`).
 * 🔄 **Broad Revit Compatibility**: Works across Revit 2021, 2022, 2023, 2024, 2025, 2026, and 2027+.
 
 ---
@@ -59,7 +60,7 @@
 1. Open SketchUp.
 2. Go to **Window > Extension Manager**.
 3. Click **Install Extension** and select **`RevitJsonImporter.rbz`** inside the `SketchUpExtension/` folder.
-4. New menu items will appear under **Extensions > Import from Revit (JSON)** and **Extensions > Inspect Revit BIM Parameters**.
+4. New menu items will appear under **Extensions > Import from Revit (JSON)**, **Extensions > Inspect Revit BIM Parameters**, and **Extensions > Revit BIM Elements Master Table**.
 
 ---
 
@@ -70,7 +71,7 @@
 | 1. Open your 3D view and select specific elements (or leave unselected to export all visible 3D geometry). | 1. Open SketchUp and navigate to **Extensions > Import from Revit (JSON)**. |
 | 2. Click **Export RVT to JSON** on the **SketchUp Bridge** panel (*Add-Ins* tab). | 2. Configure import options (Group by Level, Import BIM Attributes, Soften Edges) in the options dialog. |
 | 3. Choose a destination folder and save the `.json` file. | 3. Select the `.json` file exported from Revit. |
-| | 4. Inspect BIM attributes via **Window > Component Options** or right-click an element and select **Inspect Revit BIM Parameters**. |
+| | 4. Inspect BIM attributes via **Window > Component Options**, right-click an element (**Inspect Revit BIM Parameters**), or open **Extensions > Revit BIM Elements Master Table** for a full interactive schedule & CSV export. |
 
 ---
 
