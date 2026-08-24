@@ -30,7 +30,7 @@ module RevitImporter
     prompts = ['Group elements by Level:', 'Import BIM Attributes:', 'Soften Coplanar Edges:']
     defaults = ['No', 'Yes', 'Yes']
     choices = ['Yes|No', 'Yes|No', 'Yes|No']
-    input = UI.inputbox(prompts, defaults, choices, 'Revit Import Options')
+    input = UI.inputbox(prompts, defaults, choices, 'Revit Import Options - (c) 2026 Arman Arisman')
     return unless input
 
     group_by_level = (input[0] == 'Yes')
@@ -47,7 +47,7 @@ module RevitImporter
     begin
       data = JSON.parse(File.read(path))
     rescue => e
-      UI.messagebox("Failed to read the JSON file:\n#{e.class}: #{e.message}")
+      UI.messagebox("Failed to read the JSON file:\n#{e.class}: #{e.message}\n\nCopyright (c) 2026 Arman Arisman (MIT License)")
       return
     end
 
@@ -55,7 +55,7 @@ module RevitImporter
     total_elements = elements.length
 
     if total_elements.zero?
-      UI.messagebox('The selected JSON file contains no elements.')
+      UI.messagebox("The selected JSON file contains no elements.\n\nCopyright (c) 2026 Arman Arisman (MIT License)")
       return
     end
 
@@ -112,7 +112,7 @@ module RevitImporter
             end
             dialog&.close
             Sketchup.status_text = 'Import from Revit cancelled.'
-            UI.messagebox('Import cancelled by user.')
+            UI.messagebox("Import cancelled by user.\n\nCopyright (c) 2026 Arman Arisman (MIT License)")
             next
           end
 
@@ -253,7 +253,8 @@ module RevitImporter
               "Elements skipped: #{elements_skipped}\n" \
               "Faces created: #{faces_created}\n" \
               "Faces skipped: #{faces_skipped}\n" \
-              "Unique materials used: #{material_cache.length}",
+              "Unique materials used: #{material_cache.length}\n\n" \
+              "Copyright (c) 2026 Arman Arisman (MIT License)",
               MB_MULTILINE
             )
           end
@@ -266,7 +267,7 @@ module RevitImporter
           end
           close_dialog(dialog)
           debug_exception(batch_err, 'Batch processing')
-          UI.messagebox("Import failed during batch execution:\n#{batch_err.class}: #{batch_err.message}")
+          UI.messagebox("Import failed during batch execution:\n#{batch_err.class}: #{batch_err.message}\n\nCopyright (c) 2026 Arman Arisman (MIT License)")
         end
       end
     rescue => top_err
@@ -277,7 +278,7 @@ module RevitImporter
       close_dialog(dialog)
 
       debug_exception(top_err, 'Top-level import setup')
-      UI.messagebox("Import failed to start:\n#{top_err.class}: #{top_err.message}")
+      UI.messagebox("Import failed to start:\n#{top_err.class}: #{top_err.message}\n\nCopyright (c) 2026 Arman Arisman (MIT License)")
     end
   end
 
@@ -288,7 +289,7 @@ module RevitImporter
       :scrollable => false,
       :resizable => false,
       :width => 380,
-      :height => 240,
+      :height => 255,
       :style => UI::HtmlDialog::STYLE_DIALOG
     })
 
@@ -465,6 +466,9 @@ module RevitImporter
         </div>
         <div class="btn-container">
           <button id="cancel-btn" onclick="cancelImport()">Cancel</button>
+        </div>
+        <div style="font-size:10px; color:#64748b; margin-top:8px; text-align:center;">
+          Copyright &copy; 2026 Arman Arisman (MIT License)
         </div>
       </body>
       </html>
@@ -674,7 +678,7 @@ module RevitImporter
         :scrollable => true,
         :resizable => true,
         :width => 380,
-        :height => 450,
+        :height => 470,
         :style => UI::HtmlDialog::STYLE_DIALOG
       })
 
@@ -697,11 +701,11 @@ module RevitImporter
           info_lines = dict.map { |k, v| "#{k}: #{v}" }
           name_label = selection.first.name.to_s.strip
           name_label = 'Revit Element' if name_label.empty?
-          UI.messagebox("Revit BIM Parameters - #{name_label}\n\n" + info_lines.join("\n"), MB_MULTILINE)
+          UI.messagebox("Revit BIM Parameters - #{name_label}\n\n" + info_lines.join("\n") + "\n\nCopyright (c) 2026 Arman Arisman (MIT License)", MB_MULTILINE)
           return
         end
       end
-      UI.messagebox("Inspect Revit BIM Parameters\n\nPlease select an imported Revit element in SketchUp first.", MB_MULTILINE)
+      UI.messagebox("Inspect Revit BIM Parameters\n\nPlease select an imported Revit element in SketchUp first.\n\nCopyright (c) 2026 Arman Arisman (MIT License)", MB_MULTILINE)
     end
   end
 
@@ -918,6 +922,9 @@ module RevitImporter
               <tr><td colspan="2" class="empty-msg">Select an imported Revit element in SketchUp to inspect its BIM parameters.</td></tr>
             </tbody>
           </table>
+        </div>
+        <div style="font-size:10px; color:#64748b; margin-top:6px; text-align:center; flex-shrink:0;">
+          Copyright &copy; 2026 Arman Arisman (MIT License)
         </div>
       </body>
       </html>

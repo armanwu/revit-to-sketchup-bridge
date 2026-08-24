@@ -67,7 +67,8 @@ namespace RevitToSketchUpExporter
                 TaskDialog.Show(
                     "Export to SketchUp",
                     "No exportable elements found. Select some elements first, " +
-                    "or open a 3D view that contains the model.");
+                    "or open a 3D view that contains the model.\n\n" +
+                    "Copyright (c) 2026 Arman Arisman (MIT License)");
 
                 return Result.Cancelled;
             }
@@ -148,7 +149,8 @@ namespace RevitToSketchUpExporter
             {
                 TaskDialog.Show(
                     "Export to SketchUp",
-                    "No solid geometry could be exported.");
+                    "No solid geometry could be exported.\n\n" +
+                    "Copyright (c) 2026 Arman Arisman (MIT License)");
 
                 return Result.Failed;
             }
@@ -173,7 +175,8 @@ namespace RevitToSketchUpExporter
                       "(no solid geometry)."
                     : "") +
                 "\n\nNext step: Open SketchUp, click Extensions > " +
-                "Import from Revit (JSON), then select this file.");
+                "Import from Revit (JSON), then select this file.\n\n" +
+                "Copyright (c) 2026 Arman Arisman (MIT License)");
 
             return Result.Succeeded;
         }
