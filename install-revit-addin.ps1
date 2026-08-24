@@ -1,6 +1,8 @@
 #Requires -Version 5.0
 <#
   install-revit-addin.ps1
+  Copyright (c) 2026 Arman Arisman. Licensed under the MIT License.
+
   Builds and installs the "Export to SketchUp" Revit add-in.
   Detects the installed Revit version, locates MSBuild, restores/builds the
   project, and copies the output into the matching Revit Addins folder.
@@ -19,6 +21,7 @@ try {
 
     Write-Host "======================================================"
     Write-Host "  Revit Add-in Installer -> SketchUp Bridge"
+    Write-Host "  Copyright (c) 2026 Arman Arisman (MIT License)"
     Write-Host "======================================================"
 
     Write-Step "Detecting installed Revit versions..."

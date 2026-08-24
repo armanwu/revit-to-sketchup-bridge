@@ -13,8 +13,9 @@ using System.Reflection;
 
 [assembly: System.Reflection.AssemblyCompanyAttribute("Arman Arisman")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
+[assembly: System.Reflection.AssemblyCopyrightAttribute("Copyright (c) 2026 Arman Arisman. Licensed under the MIT License.")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+39dd9ef9696622aa4f3738888a8836015ebae920")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+08c5aa8baee94690ffe9c866e395a0bb451e910b")]
 [assembly: System.Reflection.AssemblyProductAttribute("SketchUp Bridge")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RevitToSketchUpExporter")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

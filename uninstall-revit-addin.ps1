@@ -1,6 +1,7 @@
 #Requires -Version 5.0
 <#
   uninstall-revit-addin.ps1
+  Copyright (c) 2026 Arman Arisman. Licensed under the MIT License.
   ---------------------------
   Removes the "Export to SketchUp" add-in from Revit.
   Searches every Revit Addins folder found on this computer.
@@ -15,6 +16,7 @@ function Write-Fail($msg) { Write-Host "    $msg" -ForegroundColor Red }
 try {
     Write-Host "======================================================"
     Write-Host "  Revit Add-in Uninstaller -> SketchUp Bridge"
+    Write-Host "  Copyright (c) 2026 Arman Arisman (MIT License)"
     Write-Host "======================================================"
 
     Write-Step "Looking for Revit Addins folders on this computer..."

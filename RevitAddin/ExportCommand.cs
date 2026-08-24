@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Arman Arisman. Licensed under the MIT License.
+// See LICENSE file in the project root for full license information.
+
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;

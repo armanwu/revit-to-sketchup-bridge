@@ -11,6 +11,7 @@
     <Product>SketchUp Bridge</Product>
     <Company>Arman Arisman</Company>
     <Authors>Arman Arisman</Authors>
+    <Copyright>Copyright (c) 2026 Arman Arisman. Licensed under the MIT License.</Copyright>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <Nullable>disable</Nullable>

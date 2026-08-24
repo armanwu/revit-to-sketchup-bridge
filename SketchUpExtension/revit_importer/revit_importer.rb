@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Arman Arisman. Licensed under the MIT License.
+# See LICENSE file in the project root for full license information.
+
 require 'sketchup.rb'
 require 'json'
 
