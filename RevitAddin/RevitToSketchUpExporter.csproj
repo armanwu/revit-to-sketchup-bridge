@@ -1,8 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- Revit 2021-2024: net48. Revit 2025+: net8.0-windows. -->
-    <TargetFramework>net48</TargetFramework>
+    <TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
     <UseWindowsForms>true</UseWindowsForms>
     <UseWPF>true</UseWPF>
     <LangVersion>latest</LangVersion>
@@ -13,19 +12,34 @@
     <Authors>Arman Arisman</Authors>
     <Copyright>Copyright (c) 2026 Arman Arisman. Licensed under the MIT License.</Copyright>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <Nullable>disable</Nullable>
-
-    <RevitVersion>2024</RevitVersion>
+    <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
     <Reference Include="RevitAPI">
-      <HintPath>C:\Program Files\Autodesk\Revit $(RevitVersion)\RevitAPI.dll</HintPath>
+      <HintPath Condition="Exists('C:\Program Files\Autodesk\Revit 2024\RevitAPI.dll')">C:\Program Files\Autodesk\Revit 2024\RevitAPI.dll</HintPath>
+      <HintPath Condition="!Exists('C:\Program Files\Autodesk\Revit 2024\RevitAPI.dll') and Exists('C:\Program Files\Autodesk\Revit 2023\RevitAPI.dll')">C:\Program Files\Autodesk\Revit 2023\RevitAPI.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="RevitAPIUI">
-      <HintPath>C:\Program Files\Autodesk\Revit $(RevitVersion)\RevitAPIUI.dll</HintPath>
+      <HintPath Condition="Exists('C:\Program Files\Autodesk\Revit 2024\RevitAPIUI.dll')">C:\Program Files\Autodesk\Revit 2024\RevitAPIUI.dll</HintPath>
+      <HintPath Condition="!Exists('C:\Program Files\Autodesk\Revit 2024\RevitAPIUI.dll') and Exists('C:\Program Files\Autodesk\Revit 2023\RevitAPIUI.dll')">C:\Program Files\Autodesk\Revit 2023\RevitAPIUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <Reference Include="RevitAPI">
+      <HintPath Condition="Exists('C:\Program Files\Autodesk\Revit 2025\RevitAPI.dll')">C:\Program Files\Autodesk\Revit 2025\RevitAPI.dll</HintPath>
+      <HintPath Condition="!Exists('C:\Program Files\Autodesk\Revit 2025\RevitAPI.dll') and Exists('C:\Program Files\Autodesk\Revit 2026\RevitAPI.dll')">C:\Program Files\Autodesk\Revit 2026\RevitAPI.dll</HintPath>
+      <HintPath Condition="!Exists('C:\Program Files\Autodesk\Revit 2025\RevitAPI.dll') and !Exists('C:\Program Files\Autodesk\Revit 2026\RevitAPI.dll') and Exists('C:\Program Files\Autodesk\Revit 2027\RevitAPI.dll')">C:\Program Files\Autodesk\Revit 2027\RevitAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="RevitAPIUI">
+      <HintPath Condition="Exists('C:\Program Files\Autodesk\Revit 2025\RevitAPIUI.dll')">C:\Program Files\Autodesk\Revit 2025\RevitAPIUI.dll</HintPath>
+      <HintPath Condition="!Exists('C:\Program Files\Autodesk\Revit 2025\RevitAPIUI.dll') and Exists('C:\Program Files\Autodesk\Revit 2026\RevitAPIUI.dll')">C:\Program Files\Autodesk\Revit 2026\RevitAPIUI.dll</HintPath>
+      <HintPath Condition="!Exists('C:\Program Files\Autodesk\Revit 2025\RevitAPIUI.dll') and !Exists('C:\Program Files\Autodesk\Revit 2026\RevitAPIUI.dll') and Exists('C:\Program Files\Autodesk\Revit 2027\RevitAPIUI.dll')">C:\Program Files\Autodesk\Revit 2027\RevitAPIUI.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

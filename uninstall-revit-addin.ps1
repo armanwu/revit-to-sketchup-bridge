@@ -7,6 +7,10 @@
   Searches every Revit Addins folder found on this computer.
 #>
 
+param(
+    [switch]$NoWait
+)
+
 $ErrorActionPreference = "Stop"
 
 function Write-Step($msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
@@ -60,6 +64,8 @@ try {
     Write-Host "======================================================" -ForegroundColor Red
     Write-Host "Error message: $($_.Exception.Message)" -ForegroundColor Red
 } finally {
-    Write-Host ""
-    Read-Host "Press Enter to close this window"
+    if (-not $NoWait -and -not [Console]::IsInputRedirected) {
+        Write-Host ""
+        Read-Host "Press Enter to close this window"
+    }
 }

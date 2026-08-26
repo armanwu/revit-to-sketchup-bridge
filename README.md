@@ -39,21 +39,21 @@
 |---|---|---|
 | **Autodesk Revit** | 2021, 2022, 2023, 2024, 2025, 2026, 2027+ | All 64-bit editions |
 | **Trimble SketchUp** | 2017 or newer | Pro, Studio, or Desktop |
-| **Operating System** | Windows 10 / 11 (64-bit) | Requires MSBuild / .NET Build Tools (Free) |
+| **Operating System** | Windows 10 / 11 (64-bit) | Zero dependencies required (Instant 1-Click Install) |
 
 ---
 
 ## 📦 Installation Guide
 
-### 1. Install the Revit Add-in
+### 1. Install the Revit Add-in (1-Click, Zero Dependencies)
 
 1. Download or clone this repository.
 2. Double-click **`install.bat`**.
-   * The installer automatically detects your installed Revit version(s), compiles the add-in, and copies the binary files to your Revit add-ins directory.
+   * The installer automatically detects all installed Revit versions on your PC (e.g., Revit 2021–2027+).
+   * It deploys the pre-compiled add-in instantly into your Revit Add-ins directory—**no .NET SDK, MSBuild, or Visual Studio installation required**.
+   * You can choose a specific version or install to **all detected versions** at once.
 3. Launch or restart Revit.
 4. A new **SketchUp Bridge** panel will appear under the **Add-Ins** tab.
-
-> ℹ️ **Note on MSBuild:** Because this is a compiled C# Revit add-in, your computer needs **MSBuild** (included with *Build Tools for Visual Studio* or .NET SDK). If MSBuild is missing, `install.bat` will notify you with a download link.
 
 ### 2. Install the SketchUp Extension
 
@@ -81,14 +81,18 @@
 revit-to-sketchup-bridge/
 ├── install.bat                      # One-click installer launcher
 ├── uninstall.bat                    # One-click uninstaller launcher
-├── install-revit-addin.ps1          # PowerShell build & deployment script
+├── install-revit-addin.ps1          # PowerShell deployment script (Prebuilt-first)
 ├── uninstall-revit-addin.ps1        # PowerShell removal script
-├── RevitAddin/                      # C# Revit Add-in source code
+├── RevitAddin/                      # C# Revit Add-in source & prebuilt binaries
+│   ├── Prebuilt/                    # Pre-compiled zero-dependency binaries
+│   │   ├── net48/                   # For Revit 2021 - 2024 (.NET Framework 4.8)
+│   │   └── net8.0/                  # For Revit 2025 - 2027+ (.NET 8.0)
 │   ├── icon/                        # Add-in ribbon icons (16x16, 32x32)
 │   ├── App.cs                       # UI ribbon initialization
 │   ├── ExportCommand.cs             # Geometry & BIM parameter extraction
 │   ├── JsonWriter.cs                # JSON serializer
-│   └── RevitToSketchUpExporter.csproj
+│   ├── RevitToSketchUpExporter.addin# Add-in manifest
+│   └── RevitToSketchUpExporter.csproj # Multi-target build project
 └── SketchUpExtension/               # Ruby SketchUp extension package
     ├── RevitJsonImporter.rbz        # Pre-packaged SketchUp extension
     ├── revit_importer_extension.rb  # Extension loader

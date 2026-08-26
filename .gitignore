@@ -1,0 +1,19 @@
+# Visual Studio / .NET Build Artifacts
+**/bin/
+**/obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Explicitly keep Prebuilt binaries for 1-click installation
+!RevitAddin/Prebuilt/
+!RevitAddin/Prebuilt/**
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+
+# SketchUp backup files
+*.skb
